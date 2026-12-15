@@ -1,0 +1,1 @@
+{"dependencies":{"three":"0.152.2","ws":"^8.18.0"},"description":"Step-1 online prototype for Jimy's tactical FPS: private room codes, up to 4 players, friends-only testing.","main":"server.js","name":"tactical-fps-online","scripts":{"start":"node server.js","verify":"node verify.js"},"version":"0.1.0"}
