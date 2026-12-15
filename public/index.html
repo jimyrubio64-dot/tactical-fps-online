@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactical FPS — ONLINE TEST</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #0e1116; color: #eef1f4; overflow: hidden; }
+  #game { position: fixed; inset: 0; display: none; }
+  canvas { display: block; }
+
+  /* Big honest label: this is the test build, not the real game. */
+  #testBanner {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    background: #ffb020; color: #1a1200; font-weight: 800; letter-spacing: 2px;
+    padding: 6px 18px; border-radius: 999px; font-size: 14px; z-index: 30;
+    box-shadow: 0 2px 14px rgba(0,0,0,.45);
+  }
+
+  /* Join screen */
+  #menu {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(1200px 600px at 50% 20%, #1c2733, #0e1116);
+    z-index: 20; padding: 16px;
+  }
+  .card {
+    background: #ffffff; color: #1d1d1f; border-radius: 18px; padding: 28px;
+    width: 100%; max-width: 420px; box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  }
+  .card h1 { font-size: 24px; margin-bottom: 4px; }
+  .card p.sub { color: #6e6e73; font-size: 14px; margin-bottom: 18px; }
+  .card label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  .card input {
+    width: 100%; padding: 11px 12px; border: 1px solid #d2d2d7; border-radius: 10px;
+    font-size: 16px; outline: none;
+  }
+  .card input:focus { border-color: #0071e3; }
+  .card button {
+    width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 999px;
+    background: #0071e3; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+  .card button.secondary { background: #e8e8ed; color: #1d1d1f; }
+  .card button:hover { filter: brightness(1.07); }
+  .or { text-align: center; color: #86868b; font-size: 13px; margin-top: 14px; }
+  #error { color: #d70015; font-size: 14px; min-height: 18px; margin-top: 10px; }
+
+  /* In-game HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  #healthWrap {
+    position: absolute; left: 18px; bottom: 18px; width: 220px;
+    background: rgba(0,0,0,.45); border-radius: 12px; padding: 10px 12px;
+  }
+  #healthLabel { font-size: 12px; letter-spacing: 1px; opacity: .85; margin-bottom: 6px; }
+  #healthBarBg { height: 12px; background: rgba(255,255,255,.18); border-radius: 999px; overflow: hidden; }
+  #healthBar { height: 100%; width: 100%; background: #30d158; border-radius: 999px; transition: width .15s; }
+  #roomInfo {
+    position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.45); border-radius: 10px; padding: 6px 14px; font-size: 14px;
+  }
+  #roomInfo b { letter-spacing: 3px; }
+  #feed {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+    text-align: center; font-size: 14px; color: #ffd60a; text-shadow: 0 1px 4px #000;
+  }
+  #crosshair {
+    position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 6px #000;
+  }
+  #clickToPlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.35); font-size: 18px; font-weight: 600; pointer-events: none;
+  }
+  #deadMsg {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(120,0,0,.35); font-size: 26px; font-weight: 800; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="testBanner">ONLINE TEST — prototype, not the real game</div>
+
+<!-- Join screen -->
+<div id="menu">
+  <div class="card">
+    <h1>Tactical FPS — Online Test</h1>
+    <p class="sub">Private rooms for friends. Create a room and share the code, or join with a code.</p>
+    <label for="nameInput">Your name</label>
+    <input id="nameInput" maxlength="16" placeholder="e.g. Jimy">
+    <button id="createBtn">Create a room</button>
+    <div class="or">— or —</div>
+    <label for="codeInput">Room code</label>
+    <input id="codeInput" maxlength="4" placeholder="e.g. K7QX" style="text-transform: uppercase;">
+    <button id="joinBtn" class="secondary">Join with code</button>
+    <div id="error"></div>
+  </div>
+</div>
+
+<!-- 3D view + HUD -->
+<div id="game"></div>
+<div id="hud">
+  <div id="roomInfo">Room <b id="roomCode">----</b> · <span id="playerCount">1</span> player(s)</div>
+  <div id="feed"></div>
+  <div id="crosshair"></div>
+  <div id="healthWrap">
+    <div id="healthLabel">HEALTH</div>
+    <div id="healthBarBg"><div id="healthBar"></div></div>
+  </div>
+  <div id="clickToPlay">Click to look around · WASD to move · Click to shoot</div>
+  <div id="deadMsg">YOU'RE DOWN — respawning…</div>
+</div>
+
+<script src="/three.min.js"></script>
+<script src="/layout.js"></script>
+<script src="/client.js"></script>
+</body>
+</html>
